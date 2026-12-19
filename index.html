@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Track Module Assembly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a workshop sheet. Drawings first, then what to buy, then the build order. */
+:root {
+  --bg: #f4f5f6;
+  --surface: #ffffff;
+  --ink: #1d2329;
+  --muted: #5b6570;
+  --rule: #d9dde2;
+  --printed: #d96f22;
+  --printed-soft: #fbe7d6;
+  --bought: #5f6f80;
+  --bought-soft: #e3e8ee;
+  --made: #8a6d1d;
+  --made-soft: #f1e9cf;
+  --ok: #2f7d4f;
+  --ok-soft: #dcefe3;
+  --stage: #2e3440;
+  --focus: #1f6feb;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15191e; --surface: #1c2128; --ink: #e6e9ed; --muted: #9aa4af; --rule: #2d343d;
+    --printed: #f08b45; --printed-soft: #3a2616; --bought: #9fb0c2; --bought-soft: #26303b;
+    --made: #d6b45a; --made-soft: #332b14; --ok: #6cc08e; --ok-soft: #1c3426; --stage: #2e3440; --focus: #6ea8fe; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15191e; --surface: #1c2128; --ink: #e6e9ed; --muted: #9aa4af; --rule: #2d343d;
+  --printed: #f08b45; --printed-soft: #3a2616; --bought: #9fb0c2; --bought-soft: #26303b;
+  --made: #d6b45a; --made-soft: #332b14; --ok: #6cc08e; --ok-soft: #1c3426; --stage: #2e3440; --focus: #6ea8fe; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 44px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(28px, 4.2vw, 42px); line-height: 1.05; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 24px; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-weight: 600; font-size: 18px; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+nav.jump { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+nav.jump a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+nav.jump a:hover { border-color: var(--printed); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 2px solid; }
+.dot.printed { background: var(--printed); border-color: var(--printed); }
+.dot.bought { background: #e9edf1; border-color: var(--bought); }
+.dot.made { background: #f3e5b5; border-color: var(--made); }
+
+section { display: grid; gap: 16px; scroll-margin-top: 16px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.tab { font: 600 14px var(--f-body); color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent;
+  padding: 10px 14px 9px; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--printed); }
+.tab:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible, tr:focus-visible, .ref:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.sheet { display: grid; gap: 16px; }
+.sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
+.figure { background: var(--stage); border-radius: 6px; overflow-x: auto; }
+.figure svg { display: block; width: 100%; min-width: 860px; height: auto; }
+.hint { font-size: 13px; color: var(--muted); }
+
+.callout { cursor: pointer; }
+.callout line { stroke: #e9edf1; stroke-width: 2; }
+.callout .halo { stroke: #12161b; stroke-width: 5; opacity: .55; }
+.callout .end { fill: #e9edf1; }
+.callout circle.badge { stroke-width: 3; }
+.callout.printed circle.badge { fill: #e8833a; stroke: #fbe2cd; }
+.callout.bought circle.badge { fill: #eef1f4; stroke: #8796a6; }
+.callout.made circle.badge { fill: #f3e5b5; stroke: #a88a2c; }
+.callout text { font: 600 19px var(--f-mono); text-anchor: middle; dominant-baseline: central; fill: #1d2329; }
+.callout.printed text { fill: #ffffff; }
+.callout.hot line { stroke: #ffd23f; stroke-width: 3; }
+.callout.hot circle.badge { stroke: #ffd23f; stroke-width: 5; }
+.callout.dim { opacity: .28; }
+
+.tablebox { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+tbody tr:last-child td { border-bottom: 0; }
+#rows tr { cursor: pointer; }
+#rows tr.hot td { background: var(--printed-soft); }
+td.no { width: 52px; }
+.num { display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 50%; font: 600 13px var(--f-mono);
+  border: 2px solid; font-variant-numeric: tabular-nums; }
+.num.printed { background: var(--printed); border-color: var(--printed); color: #fff; }
+.num.bought { background: var(--bought-soft); border-color: var(--bought); color: var(--ink); }
+.num.made { background: var(--made-soft); border-color: var(--made); color: var(--ink); }
+td.qty { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pid { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.kind { font: 500 12px var(--f-mono); padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+.kind.printed { background: var(--printed-soft); color: var(--printed); }
+.kind.bought { background: var(--bought-soft); color: var(--bought); }
+.kind.made { background: var(--made-soft); color: var(--made); }
+.note { color: var(--muted); font-size: 13.5px; }
+
+.extra { display: grid; gap: 8px; padding: 14px 16px; border: 1px dashed var(--rule); border-radius: 6px; }
+.extra ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
+
+/* shopping list */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.seg button { font: 500 13px var(--f-body); color: var(--muted); background: none; border: 0; padding: 7px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.controls label { font-size: 13px; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; }
+select { font: 500 13px var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; }
+.tally { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { font: 500 13px var(--f-mono); padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.pill.ordered { border-color: var(--bought); }
+.pill.received { border-color: var(--ok); color: var(--ok); }
+#shop td.box { width: 74px; text-align: center; }
+#shop th.box { text-align: center; }
+#shop input[type="checkbox"] { width: 22px; height: 22px; margin: 0; cursor: pointer; }
+#shop input.o { accent-color: var(--bought); }
+#shop input.r { accent-color: var(--ok); }
+#shop tr.group td { background: var(--bg); font: 600 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#shop tr.st-ordered td.item { box-shadow: inset 3px 0 0 var(--bought); }
+#shop tr.st-received td { color: var(--muted); }
+#shop tr.st-received td.item { box-shadow: inset 3px 0 0 var(--ok); }
+#shop tr.st-received .iname { text-decoration: line-through; text-decoration-color: var(--muted); }
+.refs { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: 4px; vertical-align: middle; }
+.ref { font: 600 12px var(--f-mono); border: 1px solid var(--rule); border-radius: 10px; padding: 0 6px;
+  background: var(--bg); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.ref:hover { border-color: var(--printed); }
+.empty { padding: 14px 12px; color: var(--muted); font-size: 14px; }
+.reset { font: 500 13px var(--f-body); color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.reset.armed { color: #fff; background: #b42318; border-color: #b42318; }
+.savestate { font: 500 13px var(--f-mono); color: var(--muted); }
+.savestate::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 8px; vertical-align: 1px; }
+.savestate.synced::before { background: var(--ok); }
+
+/* build order */
+.phase { display: grid; gap: 10px; }
+.phase ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.phase li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; padding: 10px 12px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.phase li.done { opacity: .55; }
+.phase li.done .txt span.t { text-decoration: line-through; text-decoration-color: var(--muted); }
+.chk { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--printed); cursor: pointer; }
+.txt { min-width: 0; }
+.txt .n { font-family: var(--f-mono); color: var(--muted); margin-right: 4px; }
+#phases { display: grid; gap: 22px; }
+.progress { font: 500 13px var(--f-mono); color: var(--muted); }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; display: grid; gap: 4px; }
+code { font-family: var(--f-mono); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: no-preference) { .callout line, .callout circle { transition: stroke .15s, opacity .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Hull rover · TM-ASM · right track module · v3 (D054–D057)</div>
+    <h1>Track module assembly</h1>
+    <p class="lede">Exploded views of one right-hand track module, built from the CAD. Every part you print or buy has a number. Tap a number in a drawing or a row in a list to find the part. The left module is the mirror image and uses the same parts, except the tension screws.</p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#views">Exploded views</a><a href="#shop">Shopping list</a><a href="#build">Build order</a>
+    </nav>
+    <div class="legend" aria-label="Callout colours">
+      <span><i class="dot printed"></i>Printed (PETG)</span>
+      <span><i class="dot bought"></i>Bought</span>
+      <span><i class="dot made"></i>Cut or made from stock</span>
+    </div>
+  </header>
+
+  <section id="views" aria-labelledby="views-h">
+    <h2 id="views-h">Exploded views</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-module" aria-controls="panel" aria-selected="true" data-sheet="B">Sheet 1 · Track module</button>
+      <button class="tab" role="tab" id="tab-pod" aria-controls="panel" aria-selected="false" data-sheet="A">Sheet 2 · Motor pod</button>
+    </div>
+    <div id="panel" role="tabpanel" class="sheet">
+      <div class="sheet-head">
+        <h3 id="sheet-title"></h3>
+        <span class="hint" id="sheet-hint"></span>
+      </div>
+      <div class="figure"><svg id="fig" viewBox="0 0 1600 1000" role="img" aria-labelledby="sheet-title"></svg></div>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>No.</th><th>Part</th><th>Qty</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="extra" id="extra"></div>
+    </div>
+  </section>
+
+  <section id="shop" aria-labelledby="shop-h">
+    <div class="sheet-head">
+      <h2 id="shop-h">Shopping list</h2>
+      <div class="tally" id="tally"></div>
+    </div>
+    <p class="lede">Everything to buy for the modules, from <code>docs/procurement.md</code> and <code>docs/build-TM.md</code>. Tick <b>Ordered</b> when it's on the way and <b>Received</b> when it's on the bench.</p>
+    <p class="savestate" id="savestate" aria-live="polite">Ticks are saved in this browser only.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Quantities for">
+        <button type="button" id="scope-one" data-scope="one" aria-pressed="true">This module + bench</button>
+        <button type="button" id="scope-both" data-scope="both" aria-pressed="false">Both modules</button>
+      </div>
+      <label for="filter">Show
+        <select id="filter">
+          <option value="all">Everything</option>
+          <option value="todo">Still to order</option>
+          <option value="waiting">Ordered, not received</option>
+          <option value="received">Received</option>
+        </select>
+      </label>
+      <button type="button" class="reset" id="reset">Clear ticks</button>
+    </div>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th class="box">Ordered</th><th class="box">Received</th><th>Item</th><th>Qty</th><th>Notes</th></tr></thead>
+        <tbody id="shoprows"></tbody>
+      </table>
+      <div class="empty" id="shopempty" hidden>Nothing here with this filter.</div>
+    </div>
+  </section>
+
+  <section id="build" aria-labelledby="build-h">
+    <div class="sheet-head">
+      <h2 id="build-h">Build order</h2>
+      <span class="progress" id="progress"></span>
+    </div>
+    <p class="lede">From <code>docs/build-TM.md</code>. Tick steps as you go; they're saved the same way as the shopping list.</p>
+    <div id="phases"></div>
+  </section>
+
+  <footer>
+    <span>Source: <code>cad/TM-ASM_exploded.sc</code> (an exploded copy of <code>TM-ASM_track-module.sc</code>). Print files: <code>print/track-module-R/</code>.</span>
+    <span>Mounting the module on the rover (2× M4×12 from above, 2× M4×10 through the bottom ears) is covered in D056, not on these sheets.</span>
+  </footer>
+</div>
+
+<script>
+const GEO = {"A": {"2": {"a": [349.0, 359.5], "l": [180, 358]}, "3": {"a": [381.5, 422.8], "l": [180, 422]}, "4": {"a": [425.6, 438.0], "l": [180, 476]}, "5": {"a": [543.2, 448.4], "l": [531, 860]}, "12": {"a": [1297.4, 663.6], "l": [1400, 663.6]}, "7": {"a": [528.4, 361.0], "l": [528, 40]}, "1": {"a": [614.0, 184.1], "l": [640, 40]}, "6": {"a": [531.0, 422.3], "l": [430, 40]}, "8": {"a": [650.0, 519.2], "l": [650.0, 860]}, "9": {"a": [801.0, 545.4], "l": [801.0, 860]}, "10": {"a": [991.9, 599.0], "l": [991.9, 860]}, "11": {"a": [1205.7, 672.8], "l": [1205.7, 860]}}, "B": {"37": {"a": [295.2, 412.4], "l": [200, 412.4]}, "36": {"a": [323.6, 433.2], "l": [200, 466.4]}, "34": {"a": [362.3, 457.8], "l": [200, 520.4]}, "25": {"a": [1051.7, 448.4], "l": [1420, 330]}, "14": {"a": [1224.1, 450.9], "l": [1420, 450]}, "31": {"a": [1295.5, 483.6], "l": [1440, 510]}, "24": {"a": [1129.0, 498.8], "l": [1420, 390]}, "26": {"a": [952.9, 374.9], "l": [1420, 280]}, "30": {"a": [1271.0, 550.1], "l": [1450, 570]}, "16": {"a": [1047.6, 573.5], "l": [1100, 950]}, "28": {"a": [1226.7, 577.6], "l": [1450, 630]}, "15": {"a": [1244.6, 584.4], "l": [1450, 745]}, "27": {"a": [1261.9, 591.2], "l": [1450, 690]}, "29": {"a": [1305.1, 632.5], "l": [1450, 830]}, "38": {"a": [648.4, 152.7], "l": [648.4, 80]}, "35": {"a": [667.6, 250.3], "l": [702.4, 80]}, "32": {"a": [696.8, 390.4], "l": [756.4, 80]}, "33": {"a": [801.3, 255.9], "l": [810.4, 80]}, "17": {"a": [979.4, 515.0], "l": [1040, 950]}, "23": {"a": [1011.9, 396.1], "l": [1033.4, 80]}, "20": {"a": [571.5, 594.3], "l": [571.5, 950]}, "18": {"a": [631.5, 637.8], "l": [631.5, 950]}, "22": {"a": [665.6, 688.3], "l": [685.5, 950]}, "19": {"a": [690.8, 681.9], "l": [739.5, 950]}, "21": {"a": [787.0, 751.7], "l": [793.5, 950]}, "13": {"a": [935.9, 635.9], "l": [880, 950]}, "1": {"a": [952.3, 739.5], "l": [940, 950]}}};
+
+// no: name, id, qty, kind, note
+const PARTS = {
+  1:  ["Inner frame plate, right", "TM-05 v1.0", "1", "printed", "Print file 08. Track face down, diagonal on the XL."],
+  2:  ["M4 heat-set insert, short (Ø5.6 × 4)", "H4", "4", "bought", "Pod-cap screws, into the inner plate's inboard face."],
+  3:  ["Shaft seal 8×22×7, NBR double lip", "TM-11", "1", "bought", "Into the front pocket of the pod cap, lip toward the pulley."],
+  4:  ["Bearing 608-2RS, stainless (front)", "TM-15", "1", "bought", "Front pocket of the pod cap, behind the seal."],
+  5:  ["Pod front cap + motor cage", "TM-14 v2.1", "1", "printed", "Print file 03. 100 % infill, 5 perimeters."],
+  6:  ["M4×10 socket head, A4", "H5", "4", "bought", "Cap flange to plate inserts, from the pod side."],
+  7:  ["Bearing 608-2RS, stainless (rear)", "TM-15", "1", "bought", "Rear pocket, pressed in through the cage windows."],
+  8:  ["Shaft coupler 6 → 8 mm, clamp type", "P1", "1", "bought", "Ø ≤ 18, L ≤ 23. Clamp hubs, not set screws."],
+  9:  ["Gearmotor JGB37-520 24 V, ~30 rpm, Hall encoder", "TM-09", "1", "bought", "Ratio 270. 3× M3×6 into the cage disc (not drawn)."],
+  10: ["PVC tube Ø50 × 1.8", "P3", "135.5 mm", "made", "Cut square and deburr inside."],
+  11: ["Pod rear cap", "TM-10 v1.0", "1", "printed", "Print file 02. 100 % infill, 5 perimeters."],
+  12: ["Cable gland M12×1.5, IP68 (3–6.5 mm cable)", "P5", "1", "bought", "Screws into the rear cap's printed thread."],
+  13: ["M4 heat-set insert (spine)", "H4", "3", "bought", "Track face of the inner plate. Outer-plate spine screws go in here."],
+  14: ["M4 heat-set insert (lock)", "H4", "2", "bought", "Top face of the two lock bosses. Rover mounting screws, D056."],
+  15: ["M4 heat-set insert (bottom ear)", "H4", "2", "bought", "Inboard face at the bottom corners. Rover mounting, D056."],
+  16: ["Road-wheel pin, 10×1 316 tube", "10a2", "4 × 42.5 mm", "made", "Push into the inner plate pockets (fit E1)."],
+  17: ["Road wheel", "TM-06 v1.1", "4", "printed", "Print file 06. Spins freely on the pin (fit E2)."],
+  18: ["Drive pulley half", "TM-02 v2.1", "2", "printed", "Print file 04. 8 mm D-bore clamps the shaft flat."],
+  19: ["Clamp sleeve Ø5 × 0.9", "H1", "6 × 26.8 mm", "made", "3 per pulley. Drawn on the drive pulley only."],
+  20: ["M3×30 socket head, A4", "10f", "6", "bought", "3 per pulley. Drawn on the drive pulley; same on the idler."],
+  21: ["M3 nut, A4", "10f", "6", "bought", "In the hex pockets of the inner half."],
+  22: ["Drive shaft, 8 mm 316 rod", "TM-13", "103.6 mm", "made", "File a 0.5 mm flat over the outer 56 mm."],
+  23: ["Idler pulley half", "TM-03 v1.1", "2", "printed", "Print file 05. One 608 in each half."],
+  24: ["Bearing 608-2RS, stainless (idler)", "TM-15", "2", "bought", "One pressed into each idler half."],
+  25: ["Spacer tube 8 × 12 × 19", "–", "1", "bought", "Between the two idler bearings' inner races."],
+  26: ["Shim washer DIN 988 8×14×1, A2/A4", "H2", "2", "bought", "One each side of the idler, against the plates."],
+  27: ["Tensioner slider", "TM-04A v1.4", "1", "printed", "Print file 07. Same part both sides."],
+  28: ["Slider sleeve, 10×1 tube", "H3", "11 mm", "made", "In the slider bore, around the idler bolt."],
+  29: ["M8 nut, A4", "10b", "1", "bought", "Captive in the slider; takes the idler bolt."],
+  30: ["M5 nut, A4", "10c", "2", "bought", "Captive in the slider, above and below the axle."],
+  31: ["M5×35 socket head, A4", "10c", "2", "bought", "Tension screws, from the front through the anchor."],
+  32: ["Rubber track, 27 mm, 109 teeth", "TM-01", "1", "bought", "Fits over both pulleys and the road wheels."],
+  33: ["Outer frame plate, right (with spine)", "TM-07 v0.2", "1", "printed", "Print file 09. Outboard face (label) down."],
+  34: ["Bearing 608-2RS, stainless (outer plate)", "TM-15", "1", "bought", "Into the outer plate's pocket, 2 mm proud."],
+  35: ["M4×10 socket head, A4", "H5", "3", "bought", "Through the spine counterbores into item 13. 3 mm key, ≥ 45 mm long."],
+  36: ["Washer 8.4 × 16 × 1.6, A4", "H6", "1", "bought", "On the shaft end, against the outer 608."],
+  37: ["Shaft collar Ø8, DIN 705 A (Ø16 × 8)", "H6", "1", "bought", "Set with ~0.1 mm end play."],
+  38: ["M8×80 hex bolt, A4", "10b", "1", "bought", "Idler axle, from the outer plate side. 13 mm wrench."],
+};
+
+const SHEETS = {
+  B: { title: "Sheet 1 · Track module", hint: "Seen from the inboard (pod) side. The motor pod is on sheet 2.",
+       order: [1,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],
+       img: "module.png",
+       extra: ["<b>Also needed, not drawn:</b>", "<li>Heat-set insert tip for the soldering iron (M4).</li><li>2.5 / 3 / 4 mm hex keys, 13 mm wrench, file for the D-flat.</li>"] },
+  A: { title: "Sheet 2 · Motor pod", hint: "The pod mounts on the inner plate's inboard face; the drive shaft is on sheet 1.",
+       order: [1,2,3,4,5,6,7,8,9,10,11,12],
+       img: "pod.png",
+       extra: ["<b>Also needed, not drawn:</b>", "<li>O-ring 40×3 NBR ×3 (2 on the front cap, 1 on the rear cap) + silicone grease.</li><li>M3×6 ×3: gearbox to cage disc.</li><li>M3×8 self-tapping, A2/A4 ×4: tube retention, Ø3.2 pilot holes.</li><li>6-core PUR cable, ~5 mm OD, 2–3 m.</li>"] }
+};
+
+// Shopping list. id, item, qty for this module + bench, qty for both modules, note, part refs
+const SHOP = [
+  { group: "Motor pod", items: [
+    ["motor", "Gearmotor JGB37-520, 24 V, ~30 rpm (ratio 270), Hall encoder", "1", "2", "24 V versions already bought (motor.md, D050).", [9]],
+    ["coupler", "Shaft coupler 6 → 8 mm, clamp hubs, Ø ≤ 18, L ≤ 23", "1", "2", "Not set-screw type: it holds the shaft outward.", [8]],
+    ["seal", "Shaft seal 8×22×7 NBR, double lip", "1", "2", "+ 1 spare is cheap insurance.", [3]],
+    ["oring", "O-ring 40×3 NBR", "3", "6", "+ spares. Re-check against the measured tube ID.", []],
+    ["grease", "Silicone grease", "1", "1", "For the O-rings.", []],
+    ["tube", "PVC tube Ø50 × 1.8 (ID 46.4)", "135.5 mm", "2 × 135.5 mm", "Buy 1 m. Measure the ID before printing the caps.", [10]],
+    ["gland", "Cable gland M12×1.5, IP68, nylon, 3–6.5 mm cable", "1", "2", "Screws into the printed rear cap.", [12]],
+    ["cable", "6-core PUR cable, ~5 mm OD", "3 m", "6 m", "Motor ± and encoder 5V/GND/A/B.", []],
+    ["m3x6", "M3×6 screw, A2/A4", "3", "6", "Gearbox to the cage disc.", []],
+    ["m3x8st", "M3×8 self-tapping screw, A2/A4", "4", "8", "Tube retention, Ø3.2 pilot holes.", []],
+  ]},
+  { group: "Bearings and running gear", items: [
+    ["b608", "Bearing S608-2RS, stainless (22×8×7)", "6", "11", "Per module: 2 pod cap, 2 idler, 1 outer plate. +1 for the bench castor.", [4,7,24,34]],
+    ["track", "Rubber track, 27 mm wide, 109 teeth, ~8 mm pitch", "1", "2", "You have one already (track.md). The left module needs a second.", [32]],
+    ["spacer", "Spacer tube 8 × 12 × 19", "1", "2", "Between the idler bearings.", [25]],
+    ["shim", "Shim washer DIN 988 8×14×1, A2/A4", "2", "4", "Idler, one each side.", [26]],
+  ]},
+  { group: "Stock to cut", items: [
+    ["rod8", "316 stainless rod Ø8", "103.6 mm", "2 × 103.6 mm", "Drive shaft. Buy 1 m.", [22]],
+    ["tube10", "316 stainless tube 10×1 (ID 8)", "4 × 42.5 + 11 mm", "8 × 42.5 + 2 × 11 mm", "Road-wheel pins and the slider sleeve. Buy 1 m.", [16,28]],
+    ["tube5", "Stainless tube Ø5 × 0.9 (ID 3.2), or M3 round spacer OD 5", "6 × 26.8 mm", "12 × 26.8 mm", "Pulley clamp sleeves.", [19]],
+  ]},
+  { group: "Fasteners, A4 stainless", items: [
+    ["m3x30", "M3×30 socket head", "6", "12", "Pulley halves.", [20]],
+    ["m3nut", "M3 nut", "6", "12", "Pulley halves.", [21]],
+    ["m4ins", "M4 heat-set insert, short (L 4, Ø5.6 hole)", "11", "22", "4 pod cap, 3 spine, 2 lock, 2 bottom ear.", [2,13,14,15]],
+    ["m4x10", "M4×10 socket head", "7", "14", "4 pod cap, 3 spine.", [6,35]],
+    ["m5r", "M5×35 socket head + M5 nut", "2 + 2", "2 + 2", "Right module tension screws.", [31,30]],
+    ["m5l", "M5×40 socket head + M5 nut", "–", "2 + 2", "Left module tension screws (slider turned 180°).", []],
+    ["m8", "M8×80 hex bolt (DIN 931) + M8 nut", "1 + 1", "2 + 2", "Idler axle.", [38,29]],
+    ["washer8", "Washer 8.4 × 16 × 1.6", "1", "2", "Drive shaft end.", [36]],
+    ["collar", "Shaft collar Ø8, DIN 705 A (Ø16 × 8)", "1", "2", "Drive shaft end.", [37]],
+  ]},
+  { group: "Mounting on the rover (D056)", items: [
+    ["m4x12", "M4×12 socket head, A4", "2", "4", "Lock screws, from above through the end-plate shelf.", []],
+    ["m4x10m", "M4×10 socket head, A4", "2", "4", "Bottom-ear screws.", []],
+  ]},
+  { group: "Printing", items: [
+    ["petg", "PETG filament", "~0.7 kg", "~1.4 kg", "Rough estimate from the part volumes. Print the fit coupon first.", []],
+  ]},
+  { group: "Bench test (one module)", items: [
+    ["bench8", "M8×25 hex bolt + M8 washer + M8 nut (A2 is fine)", "1 each", "1 each", "Castor axle on the outrigger.", []],
+    ["bench4", "M4×20 socket head + M4 nut", "1 + 1", "1 + 1", "Outrigger clamp.", []],
+  ]},
+  { group: "Tools", items: [
+    ["tip", "Heat-set insert tip, M4", "1", "1", "For the soldering iron.", []],
+    ["keys", "Hex keys 2.5 / 3 / 4 mm (3 mm ≥ 45 mm long)", "1 set", "1 set", "The long 3 mm key reaches the spine screws.", []],
+    ["wrench", "13 mm wrench", "1", "1", "Idler bolt.", []],
+    ["drill", "3.2 mm drill bit", "1", "1", "Tube pilot holes.", []],
+    ["file", "Flat file + pipe saw", "1 + 1", "1 + 1", "D-flat on the shaft, cutting the tube.", []],
+    ["tap", "M12×1.5 tap (optional)", "1", "1", "Chases the printed gland thread.", []],
+  ]},
+];
+
+const STEPS = [
+  { phase: "Before you start", items: [
+    ["Print the fit coupon (TS-02) and check every fit before the big parts.", []],
+    ["Press the outer-plate bearing into the outer plate's pocket. It stands 2 mm proud.", [34,33]],
+  ]},
+  { phase: "Inner plate", items: [
+    ["Heat-set the inserts: 4 for the pod cap and 2 in the bottom ears on the inboard face, 2 into the top of the lock bosses, and 3 for the spine on the track face.", [2,15,14,13,1]],
+    ["Push the 4 road-wheel pins into their pockets.", [16]],
+  ]},
+  { phase: "Pulleys", items: [
+    ["Idler: press a 608 into each idler half.", [24,23]],
+    ["Both pulleys: drop an M3 nut into each hex pocket and push the 3 sleeves through one half.", [21,19,18]],
+    ["Join the halves with 3× M3×30 each. Tighten with a 2.5 mm key until the sleeves clamp; the plastic must not squeeze.", [20]],
+  ]},
+  { phase: "Motor pod (sheet 2)", items: [
+    ["Pod front cap: press the seal (lip toward the pulley side), then the front 608, into the front pocket. Press the rear 608 into the rear pocket.", [3,4,7,5]],
+    ["Bolt the gearmotor to the cage disc with 3× M3×6. Fit the coupler on the motor shaft; don't tighten it yet.", [9,8]],
+    ["Cap to plate: spigot into the Ø30.3 hole, 4× M4×10 into the inserts from the pod side.", [6,2]],
+  ]},
+  { phase: "Drive line and running gear", items: [
+    ["Slide the drive shaft in from the track side, through the seal and both bearings into the coupler. The filed flat points to the pulley end.", [22]],
+    ["Slide the drive pulley onto the D-flat between the plates.", [18]],
+    ["Slide the 4 road wheels onto the pins.", [17]],
+    ["Idler stack on the slot: shim, idler (with the spacer between its bearings), shim.", [26,23,25]],
+    ["Slider with its sleeve and captive M8 nut goes on the inner side. Drop the 2 M5 nuts in, then fit both M5×35 tension screws from the front, above and below the axle.", [27,28,29,30,31]],
+  ]},
+  { phase: "Close the module", items: [
+    ["Fit the track over the pulleys and wheels.", [32]],
+    ["Fit the outer plate: the 4 pins locate it and the spine lands on the inner plate. 3× M4×10 through the spine counterbores (3 mm key).", [33,35]],
+    ["Fit the M8×80 idler bolt from the outer plate side into the slider nut (13 mm wrench).", [38]],
+    ["Through the cage windows, slide the coupler along the motor shaft until it touches the rear 608 inner race, then tighten its motor-side clamp.", [8]],
+    ["Washer and collar on the outer shaft end. Set the collar for ~0.1 mm end play, then tighten the coupler's shaft-side clamp.", [36,37]],
+    ["Tension both M5 screws evenly until the top run deflects ~5 mm.", [31]],
+  ]},
+  { phase: "Finish the pod (sheet 2)", items: [
+    ["Grease the O-rings and push the tube over the front cap until it touches the flange.", [10,5]],
+    ["Feed the cable through the gland in the rear cap and connect the motor. Push the rear cap in until its rim touches the tube.", [12,11]],
+    ["Drill Ø3.2 at the 4 pilot holes, 3.5 mm from each tube end, and fit the M3×8 self-tappers.", [10]],
+  ]},
+];
+
+function load(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } }
+function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+const svgNS = "http://www.w3.org/2000/svg";
+const fig = document.getElementById("fig");
+const rows = document.getElementById("rows");
+let current = "B";
+
+function el(name, attrs, parent) {
+  const e = document.createElementNS(svgNS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function highlight(no) {
+  document.querySelectorAll(".callout").forEach(c => {
+    c.classList.toggle("hot", no !== null && c.dataset.no == no);
+    c.classList.toggle("dim", no !== null && c.dataset.no != no);
+  });
+  document.querySelectorAll("#rows tr").forEach(r => r.classList.toggle("hot", r.dataset.no == no));
+}
+
+function render(sheet) {
+  current = sheet;
+  const S = SHEETS[sheet], G = GEO[sheet];
+  document.getElementById("sheet-title").textContent = S.title;
+  document.getElementById("sheet-hint").textContent = S.hint;
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.sheet === sheet ? "true" : "false"));
+  fig.replaceChildren();
+  el("image", { href: S.img, x: 0, y: 0, width: 1600, height: 1000 }, fig);
+  for (const no of S.order) {
+    const g = G[no]; if (!g) continue;
+    const kind = PARTS[no][3];
+    const grp = el("g", { class: "callout " + kind, "data-no": no, tabindex: "0", role: "button", "aria-label": no + ": " + PARTS[no][0] }, fig);
+    el("line", { class: "halo", x1: g.a[0], y1: g.a[1], x2: g.l[0], y2: g.l[1] }, grp);
+    el("line", { x1: g.a[0], y1: g.a[1], x2: g.l[0], y2: g.l[1] }, grp);
+    el("circle", { class: "end", cx: g.a[0], cy: g.a[1], r: 4.5 }, grp);
+    el("circle", { class: "badge", cx: g.l[0], cy: g.l[1], r: 21 }, grp);
+    const t = el("text", { x: g.l[0], y: g.l[1] + 1 }, grp); t.textContent = no;
+    grp.addEventListener("mouseenter", () => highlight(no));
+    grp.addEventListener("mouseleave", () => highlight(null));
+    grp.addEventListener("click", () => { highlight(no); const r = rows.querySelector(`tr[data-no="${no}"]`); if (r) r.scrollIntoView({ block: "nearest" }); });
+  }
+  rows.replaceChildren();
+  for (const no of S.order) {
+    const [name, id, qty, kind, note] = PARTS[no];
+    const tr = document.createElement("tr");
+    tr.dataset.no = no; tr.tabIndex = 0;
+    tr.innerHTML = `<td class="no"><span class="num ${kind}">${no}</span></td>
+      <td>${name}<br><span class="pid">${id}</span></td>
+      <td class="qty">${qty}</td>
+      <td><span class="kind ${kind}">${kind === "made" ? "cut / made" : kind}</span></td>
+      <td class="note">${note}</td>`;
+    tr.addEventListener("mouseenter", () => highlight(no));
+    tr.addEventListener("mouseleave", () => highlight(null));
+    tr.addEventListener("focus", () => highlight(no));
+    tr.addEventListener("click", () => { highlight(no); fig.scrollIntoView({ block: "nearest" }); });
+    rows.appendChild(tr);
+  }
+  document.getElementById("extra").innerHTML = S.extra[0] + "<ul>" + S.extra[1] + "</ul>";
+  save("tm-sheet", sheet);
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => render(t.dataset.sheet)));
+
+function sheetOf(no) { return SHEETS[current].order.includes(no) ? current : (SHEETS.B.order.includes(no) ? "B" : "A"); }
+function showPart(no) {
+  const s = sheetOf(no);
+  if (s !== current) render(s);
+  highlight(no);
+  fig.scrollIntoView({ block: "center" });
+}
+function refChips(refs) {
+  return refs.map(r => `<button type="button" class="ref" data-no="${r}" title="Show ${PARTS[r][0]} in the drawing">${r}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".ref");
+  if (b) showPart(+b.dataset.no);
+});
+
+/* ---------- shopping list ---------- */
+let shop = load("tm-shop", {});
+let scope = load("tm-shop-scope", "one");
+let filter = load("tm-shop-filter", "all");
+const shoprows = document.getElementById("shoprows");
+const filterSel = document.getElementById("filter");
+filterSel.value = filter;
+
+function stateOf(id) { const s = shop[id] || {}; return s.r ? "received" : s.o ? "waiting" : "todo"; }
+
+function renderShop() {
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.scope === scope ? "true" : "false"));
+  shoprows.replaceChildren();
+  let shown = 0, total = 0, ordered = 0, received = 0;
+  for (const g of SHOP) {
+    const visible = g.items.filter(it => {
+      const qty = scope === "one" ? it[2] : it[3];
+      if (qty === "–") return false;
+      total++;
+      const st = stateOf(it[0]);
+      if (st !== "todo") ordered++;
+      if (st === "received") received++;
+      return filter === "all" || st === filter;
+    });
+    if (!visible.length) continue;
+    const gr = document.createElement("tr"); gr.className = "group";
+    gr.innerHTML = `<td colspan="5">${g.group}</td>`;
+    shoprows.appendChild(gr);
+    for (const [id, item, q1, q2, note, refs] of visible) {
+      const s = shop[id] || {};
+      const tr = document.createElement("tr");
+      tr.className = "st-" + (s.r ? "received" : s.o ? "ordered" : "todo");
+      tr.innerHTML = `<td class="box"><input type="checkbox" class="o" id="o-${id}" aria-label="Ordered: ${item}" ${s.o ? "checked" : ""}></td>
+        <td class="box"><input type="checkbox" class="r" id="r-${id}" aria-label="Received: ${item}" ${s.r ? "checked" : ""}></td>
+        <td class="item"><span class="iname">${item}</span>${refs.length ? `<span class="refs">${refChips(refs)}</span>` : ""}</td>
+        <td class="qty">${scope === "one" ? q1 : q2}</td>
+        <td class="note">${note}</td>`;
+      tr.querySelector("input.o").addEventListener("change", e => {
+        const cur = shop[id] || {};
+        cur.o = e.target.checked; if (!cur.o) cur.r = false;
+        shop[id] = cur; persist("shop"); renderShop();
+      });
+      tr.querySelector("input.r").addEventListener("change", e => {
+        const cur = shop[id] || {};
+        cur.r = e.target.checked; if (cur.r) cur.o = true;
+        shop[id] = cur; persist("shop"); renderShop();
+      });
+      shoprows.appendChild(tr);
+      shown++;
+    }
+  }
+  document.getElementById("shopempty").hidden = shown > 0;
+  document.getElementById("tally").innerHTML =
+    `<span class="pill">${total} items</span><span class="pill ordered">${ordered} ordered</span><span class="pill received">${received} received</span>`;
+}
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { scope = b.dataset.scope; save("tm-shop-scope", scope); renderShop(); }));
+filterSel.addEventListener("change", () => { filter = filterSel.value; save("tm-shop-filter", filter); renderShop(); });
+
+const resetBtn = document.getElementById("reset");
+let resetTimer = null;
+resetBtn.addEventListener("click", () => {
+  if (!resetBtn.classList.contains("armed")) {
+    resetBtn.classList.add("armed"); resetBtn.textContent = "Click again to clear all ticks";
+    resetTimer = setTimeout(() => { resetBtn.classList.remove("armed"); resetBtn.textContent = "Clear ticks"; }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  shop = {}; persist("shop");
+  resetBtn.classList.remove("armed"); resetBtn.textContent = "Clear ticks";
+  renderShop();
+});
+
+/* ---------- build order ---------- */
+let done = load("tm-steps", {});
+const phases = document.getElementById("phases");
+let n = 0, totalSteps = 0;
+STEPS.forEach(ph => {
+  const box = document.createElement("div"); box.className = "phase";
+  box.innerHTML = `<h3>${ph.phase}</h3>`;
+  const ol = document.createElement("ol");
+  ph.items.forEach(([text, refs]) => {
+    const key = "s" + (++n); totalSteps++;
+    const li = document.createElement("li");
+    li.innerHTML = `<input type="checkbox" class="chk" id="${key}" aria-label="Step ${n} done"><div class="txt"><span class="n">${n}.</span><span class="t">${text}</span> ${refs.length ? `<span class="refs">${refChips(refs)}</span>` : ""}</div>`;
+    const cb = li.querySelector("input");
+    cb.checked = !!done[key]; li.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", () => {
+      done[key] = cb.checked; li.classList.toggle("done", cb.checked);
+      persist("steps"); updateProgress();
+    });
+    ol.appendChild(li);
+  });
+  box.appendChild(ol); phases.appendChild(box);
+});
+function updateProgress() {
+  const c = Object.values(done).filter(Boolean).length;
+  document.getElementById("progress").textContent = `${c} of ${totalSteps} steps done`;
+}
+updateProgress();
+
+function applySteps() {
+  document.querySelectorAll("#phases li").forEach(li => {
+    const cb = li.querySelector("input"); cb.checked = !!done[cb.id]; li.classList.toggle("done", cb.checked);
+  });
+  updateProgress();
+}
+
+/* ---------- saving: on the page itself when it can, else in this browser ---------- */
+const saveNote = document.getElementById("savestate");
+const SYNCED = "Saved with the page: the same ticks on every device you open it on.";
+function setNote(text, synced) { saveNote.textContent = text; saveNote.classList.toggle("synced", !!synced); }
+let dbDocs = null;
+const pending = {}, dirty = {}, chains = {};
+
+function persist(which) {
+  save(which === "shop" ? "tm-shop" : "tm-steps", which === "shop" ? shop : done);
+  if (!dbDocs) return;
+  dirty[which] = true;
+  clearTimeout(pending[which]);
+  pending[which] = setTimeout(() => {
+    const body = JSON.parse(JSON.stringify(which === "shop" ? { items: shop } : { done }));
+    chains[which] = (chains[which] || Promise.resolve())
+      .then(() => dbDocs[which].set(body))
+      .then(() => { dirty[which] = false; setNote(SYNCED, true); },
+            e => { dirty[which] = false;
+                   setNote(e && e.code === "quota_exceeded"
+                     ? "The page's storage is full, so these ticks are only saved in this browser."
+                     : "Couldn't save to the page, so these ticks are only saved in this browser for now."); });
+  }, 400);
+}
+
+async function connect() {
+  if (!(window.claude && window.claude.use)) return;          // plain web page: browser storage only
+  let db = null;
+  try { db = await window.claude.use("db"); } catch (e) { db = null; }
+  if (!db) return;
+  setNote("Loading saved ticks…");
+  dbDocs = { shop: db.doc("tracking/shop"), steps: db.doc("tracking/steps") };
+  const timer = setTimeout(() => setNote("Can't reach the saved ticks yet; showing this browser's copy."), 10000);
+  const handle = which => snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    if (dirty[which] || snap.metadata.hasPendingWrites) return;   // our own newer change is on its way
+    if (snap.exists) {
+      const d = snap.data() || {};
+      if (which === "shop") { shop = JSON.parse(JSON.stringify(d.items || {})); save("tm-shop", shop); renderShop(); }
+      else { done = JSON.parse(JSON.stringify(d.done || {})); save("tm-steps", done); applySteps(); }
+      if (!snap.metadata.fromCache) setNote(SYNCED, true);
+    } else if (!snap.metadata.fromCache) {
+      // nothing saved on the page yet: keep any ticks already made in this browser
+      if (Object.keys(which === "shop" ? shop : done).length) persist(which);
+      setNote(SYNCED, true);
+    }
+  };
+  const fail = () => { clearTimeout(timer); setNote("Can't reach the saved ticks; changes are kept in this browser for now."); };
+  dbDocs.shop.onSnapshot(handle("shop"), fail);
+  dbDocs.steps.onSnapshot(handle("steps"), fail);
+}
+
+const startSheet = load("tm-sheet", "B");
+render(startSheet === "A" ? "A" : "B");
+renderShop();
+connect();
+</script>
+</body>
+</html>
