@@ -2,4 +2,4 @@
 
 Static site for the hull rover track module: exploded assembly views, parts tables, shopping list and build order.
 
-Published with GitHub Pages from `main` (see `.github/workflows/pages.yml`).
+Edit on `main`. A workflow copies `main` to `gh-pages`, which GitHub Pages serves at https://axenu.github.io/hull-rover-site/.
