@@ -123,9 +123,6 @@ td.qty { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
 
 /* shopping list */
 .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
-.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--surface); }
-.seg button { font: 500 13px var(--f-body); color: var(--muted); background: none; border: 0; padding: 7px 12px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .controls label { font-size: 13px; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; }
 select { font: 500 13px var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; }
 .tally { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -137,6 +134,7 @@ select { font: 500 13px var(--f-body); color: var(--ink); background: var(--surf
 #shop input[type="checkbox"] { width: 22px; height: 22px; margin: 0; cursor: pointer; }
 #shop input.o { accent-color: var(--bought); }
 #shop input.r { accent-color: var(--ok); }
+#shop td.order { font-weight: 600; color: var(--ink); }
 #shop tr.group td { background: var(--bg); font: 600 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 #shop tr.st-ordered td.item { box-shadow: inset 3px 0 0 var(--bought); }
 #shop tr.st-received td { color: var(--muted); }
@@ -178,7 +176,7 @@ code { font-family: var(--f-mono); font-size: 13px; }
     <h1>Track module assembly</h1>
     <p class="lede">Exploded views of one right-hand track module, built from the CAD. Every part you print or buy has a number. Tap a number in a drawing or a row in a list to find the part. The left module is the mirror image and uses the same parts, except the tension screws.</p>
     <nav class="jump" aria-label="On this page">
-      <a href="#views">Exploded views</a><a href="#shop">Shopping list</a><a href="#build">Build order</a>
+      <a href="#views">Exploded views</a><a href="#shop">Shopping list</a><a href="#build">Build order</a><a href="viewer.html"><b>3D model of the whole rover →</b></a>
     </nav>
     <div class="legend" aria-label="Callout colours">
       <span><i class="dot printed"></i>Printed (PETG)</span>
@@ -214,16 +212,13 @@ code { font-family: var(--f-mono); font-size: 13px; }
       <h2 id="shop-h">Shopping list</h2>
       <div class="tally" id="tally"></div>
     </div>
-    <p class="lede">Everything to buy for the modules, from <code>docs/procurement.md</code> and <code>docs/build-TM.md</code>. Tick <b>Ordered</b> when it's on the way and <b>Received</b> when it's on the bench.</p>
+    <p class="lede">Everything to buy for the whole rover, sorted by type of item, from <code>docs/procurement.md</code>, <code>docs/parts.md</code> and <code>docs/build-TM.md</code>. <b>Order</b> is a suggested amount with spares for mistakes and redesigns; <b>1st module</b> is what the bench build needs now. Tick <b>Ordered</b> when it's on the way and <b>Received</b> when it's on the bench.</p>
     <p class="savestate" id="savestate" aria-live="polite">Ticks are saved in this browser only.</p>
     <div class="controls">
-      <div class="seg" role="group" aria-label="Quantities for">
-        <button type="button" id="scope-one" data-scope="one" aria-pressed="true">This module + bench</button>
-        <button type="button" id="scope-both" data-scope="both" aria-pressed="false">Both modules</button>
-      </div>
       <label for="filter">Show
         <select id="filter">
           <option value="all">Everything</option>
+          <option value="first">Needed for the 1st module</option>
           <option value="todo">Still to order</option>
           <option value="waiting">Ordered, not received</option>
           <option value="received">Received</option>
@@ -233,7 +228,7 @@ code { font-family: var(--f-mono); font-size: 13px; }
     </div>
     <div class="tablebox">
       <table>
-        <thead><tr><th class="box">Ordered</th><th class="box">Received</th><th>Item</th><th>Qty</th><th>Notes</th></tr></thead>
+        <thead><tr><th class="box">Ordered</th><th class="box">Received</th><th>Item</th><th>1st module</th><th>Rover</th><th>Order</th><th>Notes</th></tr></thead>
         <tbody id="shoprows"></tbody>
       </table>
       <div class="empty" id="shopempty" hidden>Nothing here with this filter.</div>
@@ -264,11 +259,11 @@ const PARTS = {
   2:  ["M4 heat-set insert, short (Ø5.6 × 4)", "H4", "4", "bought", "Pod-cap screws, into the inner plate's inboard face."],
   3:  ["Shaft seal 8×22×7, NBR double lip", "TM-11", "1", "bought", "Into the front pocket of the pod cap, lip toward the pulley."],
   4:  ["Bearing 608-2RS, stainless (front)", "TM-15", "1", "bought", "Front pocket of the pod cap, behind the seal."],
-  5:  ["Pod front cap + motor cage", "TM-14 v2.1", "1", "printed", "Print file 03. 100 % infill, 5 perimeters."],
+  5:  ["Pod front cap + motor cage, with TM-16 motor plate", "TM-14 v3.1 + TM-16", "1 + 1", "printed", "Print files 03 + 03b, no supports (cap flange-down). 100 % infill, 5 perimeters. The plate sits in the back of the cage (D058)."],
   6:  ["M4×10 socket head, A4", "H5", "4", "bought", "Cap flange to plate inserts, from the pod side."],
   7:  ["Bearing 608-2RS, stainless (rear)", "TM-15", "1", "bought", "Rear pocket, pressed in through the cage windows."],
   8:  ["Shaft coupler 6 → 8 mm, clamp type", "P1", "1", "bought", "Ø ≤ 18, L ≤ 23. Clamp hubs, not set screws."],
-  9:  ["Gearmotor JGB37-520 24 V, ~30 rpm, Hall encoder", "TM-09", "1", "bought", "Ratio 270. 3× M3×6 into the cage disc (not drawn)."],
+  9:  ["Gearmotor JGB37-520 24 V, ~30 rpm, Hall encoder", "TM-09", "1", "bought", "Ratio 270. 3× M3×8 into the TM-16 motor plate (not drawn)."],
   10: ["PVC tube Ø50 × 1.8", "P3", "135.5 mm", "made", "Cut square and deburr inside."],
   11: ["Pod rear cap", "TM-10 v1.0", "1", "printed", "Print file 02. 100 % infill, 5 perimeters."],
   12: ["Cable gland M12×1.5, IP68 (3–6.5 mm cable)", "P5", "1", "bought", "Screws into the rear cap's printed thread."],
@@ -308,63 +303,112 @@ const SHEETS = {
   A: { title: "Sheet 2 · Motor pod", hint: "The pod mounts on the inner plate's inboard face; the drive shaft is on sheet 1.",
        order: [1,2,3,4,5,6,7,8,9,10,11,12],
        img: "pod.png",
-       extra: ["<b>Also needed, not drawn:</b>", "<li>O-ring 40×3 NBR ×3 (2 on the front cap, 1 on the rear cap) + silicone grease.</li><li>M3×6 ×3: gearbox to cage disc.</li><li>M3×8 self-tapping, A2/A4 ×4: tube retention, Ø3.2 pilot holes.</li><li>6-core PUR cable, ~5 mm OD, 2–3 m.</li>"] }
+       extra: ["<b>Also needed, not drawn:</b>", "<li>O-ring 40×3 NBR ×3 (2 on the front cap, 1 on the rear cap) + silicone grease.</li><li>M3×8 socket ×3: gearbox to motor plate. M3×8 countersunk ×3 + M3 heat-set inserts ×3: plate into the cage.</li><li>M3×8 self-tapping, A2/A4 ×4: tube retention, Ø3.2 pilot holes.</li><li>6-core PUR cable, ~5 mm OD, 2–3 m.</li>"] }
 };
 
-// Shopping list. id, item, qty for this module + bench, qty for both modules, note, part refs
+// Shopping list, by type of item. id, item, 1st module + bench, whole rover, suggested order, note, part refs
 const SHOP = [
-  { group: "Motor pod", items: [
-    ["motor", "Gearmotor JGB37-520, 24 V, ~30 rpm (ratio 270), Hall encoder", "1", "2", "24 V versions already bought (motor.md, D050).", [9]],
-    ["coupler", "Shaft coupler 6 → 8 mm, clamp hubs, Ø ≤ 18, L ≤ 23", "1", "2", "Not set-screw type: it holds the shaft outward.", [8]],
-    ["seal", "Shaft seal 8×22×7 NBR, double lip", "1", "2", "+ 1 spare is cheap insurance.", [3]],
-    ["oring", "O-ring 40×3 NBR", "3", "6", "+ spares. Re-check against the measured tube ID.", []],
-    ["grease", "Silicone grease", "1", "1", "For the O-rings.", []],
-    ["tube", "PVC tube Ø50 × 1.8 (ID 46.4)", "135.5 mm", "2 × 135.5 mm", "Buy 1 m. Measure the ID before printing the caps.", [10]],
-    ["gland", "Cable gland M12×1.5, IP68, nylon, 3–6.5 mm cable", "1", "2", "Screws into the printed rear cap.", [12]],
-    ["cable", "6-core PUR cable, ~5 mm OD", "3 m", "6 m", "Motor ± and encoder 5V/GND/A/B.", []],
-    ["m3x6", "M3×6 screw, A2/A4", "3", "6", "Gearbox to the cage disc.", []],
-    ["m3x8st", "M3×8 self-tapping screw, A2/A4", "4", "8", "Tube retention, Ø3.2 pilot holes.", []],
+  { group: "Motors and propulsion", items: [
+    ["motor30", "Gearmotor JGB37-520, 24 V, ~30 rpm (ratio 270), Hall encoder", "1", "2", "3", "Drive. The 24 V versions are bought (D050); the 3rd is a spare.", [9]],
+    ["motor200", "Gearmotor JGB37-520, 24 V, ~200 rpm, Hall encoder", "–", "2", "3", "Brush pods (D023).", []],
+    ["motor60", "Gearmotor JGB37-520, 24 V, ~60 rpm, Hall encoder", "–", "–", "1", "Optional, for a speed comparison.", []],
+    ["thruster", "ApisQueen U5 thruster, 12–24 V, with bi-directional ESC", "–", "1", "1", "D034. Measure the housing before printing RV-08.", []],
   ]},
-  { group: "Bearings and running gear", items: [
-    ["b608", "Bearing S608-2RS, stainless (22×8×7)", "6", "11", "Per module: 2 pod cap, 2 idler, 1 outer plate. +1 for the bench castor.", [4,7,24,34]],
-    ["track", "Rubber track, 27 mm wide, 109 teeth, ~8 mm pitch", "1", "2", "You have one already (track.md). The left module needs a second.", [32]],
-    ["spacer", "Spacer tube 8 × 12 × 19", "1", "2", "Between the idler bearings.", [25]],
-    ["shim", "Shim washer DIN 988 8×14×1, A2/A4", "2", "4", "Idler, one each side.", [26]],
+  { group: "Bearings, seals and O-rings", items: [
+    ["b608", "Bearing S608-2RS, stainless (22×8×7)", "6", "15", "20", "5 per drive module, 2 per brush pod, 1 bench castor.", [4,7,24,34]],
+    ["seal", "Shaft seal 8×22×7 NBR, double lip", "1", "4", "8", "One per pod.", [3]],
+    ["oring", "O-ring 40×3 NBR", "3", "12", "20", "3 per pod. Re-check against the measured tube.", []],
+    ["oringkit", "O-ring assortment, NBR, metric", "–", "–", "1", "For fit changes.", []],
+    ["grease", "Silicone grease", "1", "1", "1", "O-rings and seals.", []],
   ]},
-  { group: "Stock to cut", items: [
-    ["rod8", "316 stainless rod Ø8", "103.6 mm", "2 × 103.6 mm", "Drive shaft. Buy 1 m.", [22]],
-    ["tube10", "316 stainless tube 10×1 (ID 8)", "4 × 42.5 + 11 mm", "8 × 42.5 + 2 × 11 mm", "Road-wheel pins and the slider sleeve. Buy 1 m.", [16,28]],
-    ["tube5", "Stainless tube Ø5 × 0.9 (ID 3.2), or M3 round spacer OD 5", "6 × 26.8 mm", "12 × 26.8 mm", "Pulley clamp sleeves.", [19]],
+  { group: "Mechanical parts", items: [
+    ["coupler", "Shaft coupler 6 → 8 mm, clamp hubs, Ø ≤ 18, L ≤ 23", "1", "4", "5", "2 drive + 2 brush pods. Not the set-screw type.", [8]],
+    ["hexcoup", "Hex socket coupler 1/4\" → 8 mm shaft", "–", "2", "3", "Brush shank to stub shaft (BR-06).", []],
+    ["spring", "Compression spring, stainless, ID ≥ 8.5, ~30–40 mm, ~1–2 N/mm", "–", "4", "4 + assortment", "Brush pressure. Pick the rate after a test.", []],
+    ["collar", "Shaft collar Ø8, stainless, DIN 705 A (Ø16 × 8)", "1", "6", "10", "2 drive-shaft ends, 4 spring stops on the brush rods.", [37]],
+    ["spacer", "Spacer tube 8 × 12 × 19", "1", "2", "4", "Between the idler bearings.", [25]],
+    ["track", "Rubber track, 27 mm wide, 109 teeth, ~8 mm pitch", "1", "2", "2", "You have one already (track.md).", [32]],
+    ["brush", "Drillbrush 5\" Marine spin brush, 1/4\" hex", "–", "2", "4", "2 + 2 spare (D023).", []],
+  ]},
+  { group: "Metal and plastic stock (cut to length)", items: [
+    ["rod8", "316 stainless rod Ø8", "103.6 mm", "~0.8 m", "2 m", "Drive shafts 2 × 103.6, brush stub shafts, 4 brush guide rods ~84 mm.", [22]],
+    ["tube10", "316 stainless tube 10×1 (ID 8)", "181 mm", "362 mm", "1 m", "Road-wheel pins 8 × 42.5, slider sleeves 2 × 11.", [16,28]],
+    ["tube5", "Stainless tube Ø5 × 0.9 (ID 3.2), or M3 spacer OD 5", "6 × 26.8 mm", "12 × 26.8 mm", "0.5 m", "Pulley clamp sleeves.", [19]],
+    ["pvc", "PVC tube Ø50 × 1.8 (ID 46.4)", "135.5 mm", "0.52 m", "1 m", "Pods: 2 × 135.5 drive, 2 × 125 brush. Measure the ID before printing the caps.", [10]],
   ]},
   { group: "Fasteners, A4 stainless", items: [
-    ["m3x30", "M3×30 socket head", "6", "12", "Pulley halves.", [20]],
-    ["m3nut", "M3 nut", "6", "12", "Pulley halves.", [21]],
-    ["m4ins", "M4 heat-set insert, short (L 4, Ø5.6 hole)", "11", "22", "4 pod cap, 3 spine, 2 lock, 2 bottom ear.", [2,13,14,15]],
-    ["m4x10", "M4×10 socket head", "7", "14", "4 pod cap, 3 spine.", [6,35]],
-    ["m5r", "M5×35 socket head + M5 nut", "2 + 2", "2 + 2", "Right module tension screws.", [31,30]],
-    ["m5l", "M5×40 socket head + M5 nut", "–", "2 + 2", "Left module tension screws (slider turned 180°).", []],
-    ["m8", "M8×80 hex bolt (DIN 931) + M8 nut", "1 + 1", "2 + 2", "Idler axle.", [38,29]],
-    ["washer8", "Washer 8.4 × 16 × 1.6", "1", "2", "Drive shaft end.", [36]],
-    ["collar", "Shaft collar Ø8, DIN 705 A (Ø16 × 8)", "1", "2", "Drive shaft end.", [37]],
+    ["m3x8", "M3×8 socket head", "3", "12", "20", "Gearbox to the TM-16 motor plate, 3 per motor.", []],
+    ["m3x8cs", "M3×8 countersunk (DIN 7991)", "3", "12", "20", "Motor plate into the TM-14 cage, 3 per pod.", []],
+    ["insm3", "M3 heat-set insert, Ø4 × 5.7", "3", "12", "20", "Motor plate rim, 3 per pod.", []],
+    ["m3x8st", "M3×8 self-tapping screw", "4", "16", "25", "Pod tube retention, 4 per pod.", []],
+    ["m3x30", "M3×30 socket head", "6", "12", "20", "Pulley halves.", [20]],
+    ["m3nut", "M3 nut", "6", "12", "20", "Pulley halves.", [21]],
+    ["m4ins", "M4 heat-set insert, short (L 4, Ø5.6 hole)", "11", "38", "60", "Inner plates 22, shelves 4, carriages 8, strip 4. Extra for practice.", [2,13,14,15]],
+    ["m4x10", "M4×10 socket head", "7", "38", "50", "Pod caps 8, spine 6, bottom ears 4, strip tabs 8, carriages 8, thruster clamp 4.", [6,35]],
+    ["m4x12", "M4×12 socket head", "–", "4", "8", "Module lock screws (D056).", []],
+    ["m4x20", "M4×20 socket head + M4 nut", "1 + 1", "2 + 2", "4 + 4", "Thruster clamp, bench outrigger clamp.", []],
+    ["m5x35", "M5×35 socket head + M5 nut", "2 + 2", "2 + 2", "4 + 4", "Right-module tension screws.", [31,30]],
+    ["m5x40", "M5×40 socket head + M5 nut", "–", "2 + 2", "4 + 4", "Left-module tension screws.", []],
+    ["m8x80", "M8×80 hex bolt (DIN 931) + M8 nut", "1 + 1", "2 + 2", "3 + 3", "Idler axles.", [38,29]],
+    ["m8x25", "M8×25 hex bolt + washer + nut (A2 is fine)", "1 set", "1 set", "1 set", "Bench outrigger castor axle.", []],
+    ["washer8", "Washer 8.4 × 16 × 1.6", "1", "2", "6", "Drive-shaft ends.", [36]],
+    ["shim", "Shim washer DIN 988 8×14×1", "2", "4", "10", "Idlers, one each side.", [26]],
+    ["e16", "Electronics screws: M3 heat inserts ×4, M3×8 ×8, M2.5×6 ×4, M2×5 self-tapping ×8, M3×6 self-tapping ×8", "–", "1 set", "1 set", "Tray and deck in the box (E16).", []],
   ]},
-  { group: "Mounting on the rover (D056)", items: [
-    ["m4x12", "M4×12 socket head, A4", "2", "4", "Lock screws, from above through the end-plate shelf.", []],
-    ["m4x10m", "M4×10 socket head, A4", "2", "4", "Bottom-ear screws.", []],
+  { group: "Enclosures, glands and sealing", items: [
+    ["box", "Hammond 1554U2GYCL box, clear lid, IP68 (200 × 120 × 90.5)", "–", "1", "1", "+ spare gasket 1554UGASKET. Pressure-test at 2 m first.", []],
+    ["gland12", "Cable gland M12×1.5, IP68, nylon, 3–6.5 mm cable", "1", "4", "6", "Pod rear caps.", [12]],
+    ["boxglands", "IP68 cable glands for the box: M16 ×5, M20 ×2, with lock nuts", "–", "1 set", "1 set", "Motor cables, thruster, tether (E18, T4).", []],
+    ["m12conn", "IP68 M12 8-pin A-coded connector pair (panel + cable)", "–", "4", "4", "Planned, so a pod unplugs without opening the box (TM-12). Pick one before ordering.", []],
+    ["epoxy", "Marine 2-part epoxy", "–", "1", "1", "Potting the glands.", []],
+    ["desiccant", "Desiccant bags", "–", "1 pack", "1 pack", "Inside the box.", []],
   ]},
-  { group: "Printing", items: [
-    ["petg", "PETG filament", "~0.7 kg", "~1.4 kg", "Rough estimate from the part volumes. Print the fit coupon first.", []],
+  { group: "Cables and wiring", items: [
+    ["mcable", "6-core PUR cable, ~5 mm OD", "3 m", "~5 m", "10 m", "Motor ± and encoder. Bench lead + 4 pod cables.", []],
+    ["t1", "Power pair 2 × 4 mm² (H07RN-F 2×4 or marine twin)", "–", "20 m", "20 m", "Tether, 24 V up to ~21 A.", []],
+    ["t2", "Outdoor Cat5e, PE jacket, solid", "–", "20 m", "20 m", "Tether Ethernet.", []],
+    ["t3", "Cable floats + spiral wrap", "–", "1 set", "1 set", "Keeps the tether near neutral.", []],
+    ["e15", "Wago 221, JST-XH, silicone wire 0.5 / 1.5 / 2.5 mm², heat shrink", "–", "1 set", "1 set", "Wiring in the box.", []],
   ]},
-  { group: "Bench test (one module)", items: [
-    ["bench8", "M8×25 hex bolt + M8 washer + M8 nut (A2 is fine)", "1 each", "1 each", "Castor axle on the outrigger.", []],
-    ["bench4", "M4×20 socket head + M4 nut", "1 + 1", "1 + 1", "Outrigger clamp.", []],
+  { group: "Electronics on the rover", items: [
+    ["e1", "Raspberry Pi 5, 4 GB + active cooler", "–", "1", "1", "Cameras, network, service.", []],
+    ["e2", "Raspberry Pi Camera Module 3 Wide", "–", "2", "2", "Forward + hull view (D028).", []],
+    ["e3", "Pi 5 camera cable, 22 → 15 pin, 200–300 mm", "–", "2", "3", "", []],
+    ["e4", "Raspberry Pi Pico (RP2040) + headers", "–", "1", "2", "Real-time I/O + watchdog (D045).", []],
+    ["e5", "Pololu DRV8874 motor driver carrier (#4035)", "–", "4", "5", "One per motor.", []],
+    ["e6", "Buck 24 V → 5 V, 5.5 A (Pololu D36V50F5)", "–", "1", "1", "Pi, Pico and sensors.", []],
+    ["e7", "INA226 module + 50 A / 75 mV shunt", "–", "1 + 1", "1 + 1", "Bus voltage and current.", []],
+    ["e8", "BNO085 IMU breakout (I²C)", "–", "1", "1", "", []],
+    ["e9", "BME280 breakout (I²C)", "–", "1", "1", "Box temperature and humidity.", []],
+    ["e10", "3 W white LED on star + small heatsink", "–", "2", "2", "Behind the clear lid.", []],
+    ["e11", "Mean Well LDD-700H LED driver", "–", "2", "2", "", []],
+    ["e12", "Blade fuse block, 4-way + fuses 20 / 7.5 / 5 / 2 A", "–", "1 set", "1 set", "", []],
+    ["e13", "Capacitors: 4× 100 µF 50 V low-ESR, 1× 470 µF 50 V", "–", "1 set", "1 set", "At the driver VM pins and fuse block.", []],
+    ["e14", "Leak probes: 2 stainless screws + wire (or Blue Robotics SOS probe)", "–", "1", "1", "", []],
+    ["e17", "Perfboards 90×70 and 50×70, pin headers and sockets", "–", "1 + 1", "2 + 2", "IO board and power board.", []],
+  ]},
+  { group: "Ground station", items: [
+    ["g1", "IP65 ABS box with hinged lid, ~300 × 250 × 170 (e.g. Rose Mini-Polyglas)", "–", "1", "1", "", []],
+    ["g2", "Mean Well HEP-600-24 (24 V 25 A, IP65)", "–", "1", "1", "Budget: LRS-600-24 in a dry, ventilated spot.", []],
+    ["g3", "Portable 30 mA RCD", "–", "1", "1", "Always, near water.", []],
+    ["g4", "DC main switch 32 A + 30 A breaker (or ANL fuse)", "–", "1 + 1", "1 + 1", "", []],
+    ["g5", "E-stop mushroom (NC) + 24 V 40 A relay", "–", "1 + 1", "1 + 1", "The E-stop cuts tether power.", []],
+    ["g6", "DC V/A panel meter, 0–100 V, 50 A shunt", "–", "1", "1", "", []],
+    ["g7", "Anderson Powerpole 45 A + IP67 RJ45 panel couplers", "–", "1 + 2", "1 + 2", "", []],
+    ["g8", "Gamepad (Xbox-style)", "–", "1", "1", "", []],
+    ["g9", "USB-Ethernet adapter", "–", "1", "1", "Only if the laptop has no port.", []],
+  ]},
+  { group: "Printing and flotation", items: [
+    ["petg", "PETG filament", "~0.7 kg", "~3 kg", "4 kg", "Rough: 2 modules 1.4, end plates + strip 0.8, brush pods + carriages 0.4, tray, deck, clamp 0.3.", []],
+    ["foam", "Closed-cell foam sheet, 30 mm (XPS or PVC) + straps", "–", "~1.5 L", "2 L", "Flotation on the rear shelf (D038).", []],
   ]},
   { group: "Tools", items: [
-    ["tip", "Heat-set insert tip, M4", "1", "1", "For the soldering iron.", []],
-    ["keys", "Hex keys 2.5 / 3 / 4 mm (3 mm ≥ 45 mm long)", "1 set", "1 set", "The long 3 mm key reaches the spine screws.", []],
-    ["wrench", "13 mm wrench", "1", "1", "Idler bolt.", []],
-    ["drill", "3.2 mm drill bit", "1", "1", "Tube pilot holes.", []],
-    ["file", "Flat file + pipe saw", "1 + 1", "1 + 1", "D-flat on the shaft, cutting the tube.", []],
-    ["tap", "M12×1.5 tap (optional)", "1", "1", "Chases the printed gland thread.", []],
+    ["tip", "Heat-set insert tip, M4", "1", "1", "1", "For the soldering iron.", []],
+    ["keys", "Hex keys 2.5 / 3 / 4 mm (3 mm ≥ 45 mm long)", "1 set", "1 set", "1 set", "The long 3 mm key reaches the spine screws.", []],
+    ["wrench", "13 mm wrench", "1", "1", "1", "Idler bolts.", []],
+    ["drill", "3.2 mm drill bit", "1", "1", "2", "Tube pilot holes.", []],
+    ["file", "Flat file + pipe saw", "1 + 1", "1 + 1", "1 + 1", "D-flat on the shafts, cutting tube.", []],
+    ["tap", "M12×1.5 tap", "–", "–", "1", "Optional: chases the printed gland thread.", []],
   ]},
 ];
 
@@ -384,8 +428,8 @@ const STEPS = [
   ]},
   { phase: "Motor pod (sheet 2)", items: [
     ["Pod front cap: press the seal (lip toward the pulley side), then the front 608, into the front pocket. Press the rear 608 into the rear pocket.", [3,4,7,5]],
-    ["Bolt the gearmotor to the cage disc with 3× M3×6. Fit the coupler on the motor shaft; don't tighten it yet.", [9,8]],
-    ["Cap to plate: spigot into the Ø30.3 hole, 4× M4×10 into the inserts from the pod side.", [6,2]],
+    ["Heat-set 3 M3 inserts into the motor plate rim. On the bench, bolt the gearmotor to the plate with 3× M3×8. Fit the coupler on the motor shaft; don't tighten it yet. Slide motor + plate into the back of the cage until it stops, line up the inserts with the holes and fit 3× M3×8 countersunk.", [9,8]],
+    ["Cap to plate: flange flat on the plate, 4× M4×10 into the inserts from the pod side, finger-tight only. The shaft centres the cap; tighten the bolts once the shaft spins freely.", [6,2]],
   ]},
   { phase: "Drive line and running gear", items: [
     ["Slide the drive shaft in from the track side, through the seal and both bearings into the coupler. The filed flat points to the pulley end.", [22]],
@@ -492,7 +536,6 @@ document.addEventListener("click", e => {
 
 /* ---------- shopping list ---------- */
 let shop = load("tm-shop", {});
-let scope = load("tm-shop-scope", "one");
 let filter = load("tm-shop-filter", "all");
 const shoprows = document.getElementById("shoprows");
 const filterSel = document.getElementById("filter");
@@ -501,31 +544,31 @@ filterSel.value = filter;
 function stateOf(id) { const s = shop[id] || {}; return s.r ? "received" : s.o ? "waiting" : "todo"; }
 
 function renderShop() {
-  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.scope === scope ? "true" : "false"));
   shoprows.replaceChildren();
   let shown = 0, total = 0, ordered = 0, received = 0;
   for (const g of SHOP) {
     const visible = g.items.filter(it => {
-      const qty = scope === "one" ? it[2] : it[3];
-      if (qty === "–") return false;
       total++;
       const st = stateOf(it[0]);
       if (st !== "todo") ordered++;
       if (st === "received") received++;
+      if (filter === "first") return it[2] !== "–";
       return filter === "all" || st === filter;
     });
     if (!visible.length) continue;
     const gr = document.createElement("tr"); gr.className = "group";
-    gr.innerHTML = `<td colspan="5">${g.group}</td>`;
+    gr.innerHTML = `<td colspan="7">${g.group}</td>`;
     shoprows.appendChild(gr);
-    for (const [id, item, q1, q2, note, refs] of visible) {
+    for (const [id, item, q1, q2, q3, note, refs] of visible) {
       const s = shop[id] || {};
       const tr = document.createElement("tr");
       tr.className = "st-" + (s.r ? "received" : s.o ? "ordered" : "todo");
       tr.innerHTML = `<td class="box"><input type="checkbox" class="o" id="o-${id}" aria-label="Ordered: ${item}" ${s.o ? "checked" : ""}></td>
         <td class="box"><input type="checkbox" class="r" id="r-${id}" aria-label="Received: ${item}" ${s.r ? "checked" : ""}></td>
         <td class="item"><span class="iname">${item}</span>${refs.length ? `<span class="refs">${refChips(refs)}</span>` : ""}</td>
-        <td class="qty">${scope === "one" ? q1 : q2}</td>
+        <td class="qty">${q1}</td>
+        <td class="qty">${q2}</td>
+        <td class="qty order">${q3}</td>
         <td class="note">${note}</td>`;
       tr.querySelector("input.o").addEventListener("change", e => {
         const cur = shop[id] || {};
@@ -545,7 +588,6 @@ function renderShop() {
   document.getElementById("tally").innerHTML =
     `<span class="pill">${total} items</span><span class="pill ordered">${ordered} ordered</span><span class="pill received">${received} received</span>`;
 }
-document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { scope = b.dataset.scope; save("tm-shop-scope", scope); renderShop(); }));
 filterSel.addEventListener("change", () => { filter = filterSel.value; save("tm-shop-filter", filter); renderShop(); });
 
 const resetBtn = document.getElementById("reset");
